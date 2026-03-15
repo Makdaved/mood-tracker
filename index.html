@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>In my mind</title>
+    <style>
+    *{
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+body{
+font-family: Arial;
+background:#f4f4f4;
+text-align:center;
+}
+
+.container{
+background:rgb(103, 112, 49);
+width:400px;
+margin:auto;
+padding:20px;
+margin-top:40px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+button{
+padding:8px;
+margin:5px;
+background:#634e7a;
+hover:#7a5e9c;
+color:white;
+border:none;
+}
+
+ul{
+list-style:none;
+padding:0;
+}
+
+li{
+background:#eee;
+margin:5px;
+padding:8px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.completed{
+text-decoration:line-through;
+color:gray;
+}
+
+button{
+cursor:pointer;
+}
+    </style>
+  </head>
+  <body>
+
+<div class="container">
+
+<h1>Student Task & Mood Tracker</h1>
+
+<input type="text" id="studentName" placeholder="Enter your name">
+<button onclick="saveName()">Save Name</button>
+
+<h2 id="greeting"></h2>
+<p id="timeMessage"></p>
+
+<hr>
+
+<h3>Add Task</h3>
+
+<input type="text" id="taskInput" placeholder="Enter task">
+
+<select id="moodSelect">
+<option value="">Select Mood</option>
+<option>😊 Happy</option>
+<option>😐 Neutral</option>
+<option>😴 Tired</option>
+<option>😫 Stressed</option>
+<option>🔥 Motivated</option>
+</select>
+
+<button onclick="addTask()">Add Task</button>
+
+<h3>Task List (<span id="taskCount">0</span>)</h3>
+
+<ul id="taskList"></ul>
+
+</div>
+
+
+    <script>
+       
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveName(){
+let name = document.getElementById("studentName").value;
+localStorage.setItem("studentName", name);
+showGreeting();
+}
+
+function showGreeting(){
+let name = localStorage.getItem("studentName");
+if(name){
+document.getElementById("greeting").innerText = "Hello " + name + " 👋";
+}
+}
+
+function showTimeMessage(){
+let hour = new Date().getHours();
+let message = "";
+
+if(hour < 12){
+message = "Good Morning 🌅 Stay productive!";
+}
+else if(hour < 18){
+message = "Good Afternoon ☀️ Keep going!";
+}
+else{
+message = "Good Evening 🌙 Review your tasks!";
+}
+
+document.getElementById("timeMessage").innerText = message;
+}
+
+function addTask(){
+
+let taskInput = document.getElementById("taskInput");
+let mood = document.getElementById("moodSelect").value;
+
+if(taskInput.value === "") return;
+
+let task = {
+text: taskInput.value,
+mood: mood,
+completed:false
+};
+
+tasks.push(task);
+
+saveTasks();
+renderTasks();
+
+taskInput.value = "";
+}
+
+function renderTasks(){
+
+let list = document.getElementById("taskList");
+list.innerHTML = "";
+
+tasks.forEach((task,index)=>{
+
+let li = document.createElement("li");
+
+if(task.completed){
+li.classList.add("completed");
+}
+
+li.innerHTML = `
+<span onclick="toggleTask(${index})">
+${task.text} ${task.mood}
+</span>
+
+<button onclick="deleteTask(${index})">❌</button>
+`;
+
+list.appendChild(li);
+
+});
+
+document.getElementById("taskCount").innerText = tasks.length;
+}
+
+function toggleTask(index){
+
+tasks[index].completed = !tasks[index].completed;
+
+saveTasks();
+renderTasks();
+}
+
+function deleteTask(index){
+
+tasks.splice(index,1);
+
+saveTasks();
+renderTasks();
+}
+
+function saveTasks(){
+localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+
+showGreeting();
+showTimeMessage();
+renderTasks();
+    </script>
+  </body>
+</html>
